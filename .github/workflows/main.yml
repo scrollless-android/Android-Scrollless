@@ -1,4 +1,5 @@
 
+
 name: Build SCROLLLESS Android
 
 on:
@@ -44,6 +45,7 @@ jobs:
                   gradlePluginPortal()
               }
           }
+
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
@@ -51,6 +53,7 @@ jobs:
                   mavenCentral()
               }
           }
+
           rootProject.name = "SCROLLLESS"
           include(":app")
           EOF
@@ -61,98 +64,3 @@ jobs:
               id("org.jetbrains.kotlin.android") version "2.0.21" apply false
           }
           EOF
-
-          cat > app/build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
-          }
-
-          android {
-              namespace = "com.scrollless.app"
-              compileSdk = 35
-
-              defaultConfig {
-                  applicationId = "com.scrollless.app"
-                  minSdk = 26
-                  targetSdk = 35
-                  versionCode = 1
-                  versionName = "1.0"
-              }
-          }
-          EOF
-
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application
-                  android:theme="@android:style/Theme.Material.NoActionBar"
-                  android:label="SCROLLLESS">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
-          cat > app/src/main/java/com/scrollless/app/MainActivity.kt <<'EOF'
-          package com.scrollless.app
-
-          import android.app.Activity
-          import android.os.Bundle
-          import android.graphics.Color
-          import android.view.Gravity
-          import android.widget.LinearLayout
-          import android.widget.TextView
-          import android.widget.Button
-
-          class MainActivity : Activity() {
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-
-                  val layout = LinearLayout(this)
-                  layout.orientation = LinearLayout.VERTICAL
-                  layout.gravity = Gravity.CENTER
-                  layout.setPadding(32, 32, 32, 32)
-                  layout.setBackgroundColor(Color.rgb(12, 16, 28))
-
-                  val title = TextView(this)
-                  title.text = "SCROLLLESS"
-                  title.textSize = 32f
-                  title.setTextColor(Color.WHITE)
-                  title.gravity = Gravity.CENTER
-
-                  val subtitle = TextView(this)
-                  subtitle.text = "Take control of your screen time."
-                  subtitle.textSize = 16f
-                  subtitle.setTextColor(Color.LTGRAY)
-                  subtitle.gravity = Gravity.CENTER
-                  subtitle.setPadding(0, 20, 0, 40)
-
-                  val button = Button(this)
-                  button.text = "START"
-                  button.setOnClickListener {
-                      subtitle.text = "Your focus journey starts now."
-                  }
-
-                  layout.addView(title)
-                  layout.addView(subtitle)
-                  layout.addView(button)
-
-                  setContentView(layout)
-              }
-          }
-          EOF
-
-      - name: Build APK
-        run: gradle assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SCROLLLESS-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
